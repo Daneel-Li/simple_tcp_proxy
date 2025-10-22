@@ -1,0 +1,30 @@
+services:
+  # 服务器A代理 (续航长的服务器)
+  tcp-proxy-demo:
+    image: python:3.9-alpine
+    container_name: tcp-proxy-demo
+    ports:
+      - "8888:8888"
+    volumes:
+      - ./tcp_proxy.py:/app/tcp_proxy.py
+      - ./logs:/app/logs
+    command: ["python", "/app/tcp_proxy.py", "8888", "target-server.com", "8888", "--log-file", "/app/logs/proxy.log"]
+    restart: unless-stopped
+    networks:
+      - proxy-network
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "100m"
+        max-file: "3"
+    labels:
+      - "service=tcp-proxy"
+      - "description=demo-proxy"
+
+networks:
+  proxy-network:
+    driver: bridge
+
+volumes:
+  logs:
+    driver: local
